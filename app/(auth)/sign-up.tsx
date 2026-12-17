@@ -19,7 +19,7 @@ import Svg, { Circle, Line } from 'react-native-svg';
  */
 export default function SignUp() {
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
+  const [typedEmail, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,6 +28,7 @@ export default function SignUp() {
   const [emailTaken, setEmailTaken] = useState(false);
 
   async function onCreate() {
+    const email = typedEmail.trim();
     setMismatch(false);
     setEmailTaken(false);
     if (!email || !pass) {
@@ -124,7 +125,7 @@ export default function SignUp() {
         <AppField
           label={t('authNew.emailLabel')}
           placeholder={t('authNew.emailPlaceholder')}
-          value={email}
+          value={typedEmail}
           onChangeText={(v) => {
             setEmail(v);
             setEmailTaken(false);
@@ -134,7 +135,7 @@ export default function SignUp() {
           keyboardType="email-address"
           textContentType="emailAddress"
           error={emailTaken ? t('authErrors.emailInUse') : undefined}
-          onErrorPress={() => router.replace({ pathname: '/(auth)/sign-in', params: { email } })}
+          onErrorPress={() => router.replace({ pathname: '/(auth)/sign-in', params: { email: typedEmail.trim() } })}
         />
         <AppField
           label={t('authNew.passwordLabel')}

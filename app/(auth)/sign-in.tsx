@@ -16,12 +16,15 @@ import { AuthLinkLine, AuthShell } from '@/components/auth/AuthShell';
 export default function SignIn() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
-  const [email, setEmail] = useState(params.email ?? '');
+  const [typedEmail, setEmail] = useState(params.email ?? '');
   const [pass, setPass] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onSignIn() {
+    // A pasted address often carries a trailing space or newline, which Supabase rejects as a
+    // wrong password. Passwords are sent exactly as typed.
+    const email = typedEmail.trim();
     if (!email || !pass) {
       setError(t('auth.emailPasswordRequired'));
       return;
@@ -72,7 +75,7 @@ export default function SignIn() {
             onPress={() =>
               router.push({
                 pathname: '/(auth)/forgot-password',
-                params: email.trim() ? { email: email.trim() } : {},
+                params: typedEmail.trim() ? { email: typedEmail.trim() } : {},
               })
             }
           >
@@ -95,7 +98,7 @@ export default function SignIn() {
         <AppField
           label={t('authNew.emailLabel')}
           placeholder={t('authNew.emailPlaceholder')}
-          value={email}
+          value={typedEmail}
           onChangeText={setEmail}
           autoCapitalize="none"
           autoComplete="email"
